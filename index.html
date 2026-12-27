@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FujiFirst — Misi Avalanche Fuji untuk Pemula Indonesia</title>
+<meta name="description" content="FujiFirst is a free, mobile-first mission board in Bahasa Indonesia that guides beginners through Avalanche Fuji testnet tasks with on-chain proof of completion and public builder profiles.">
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#0b1020;color:#eef1ff;line-height:1.55}
+main{max-width:860px;margin:auto;padding:28px 18px 56px}h1{font-size:2.2rem;margin:.2em 0}
+.card{background:#151c36;border:1px solid #2b3866;border-radius:14px;padding:16px;margin:14px 0}
+button,input{background:#0b1020;color:#eef1ff;border:1px solid #4a5aa0;border-radius:9px;padding:9px 12px}
+button{cursor:pointer;background:#e84142;border-color:#e84142;color:#fff;font-weight:600}
+a{color:#8fb4ff}.done{border-color:#2e9e62}.badge{display:inline-block;background:#24305c;padding:2px 9px;border-radius:99px;font-size:.85em}
+small{color:#aab4d8}
+</style></head><body><main>
+<span class="badge">Avalanche Fuji Testnet · Gratis · Bahasa Indonesia</span>
+<h1>FujiFirst</h1>
+<p>Papan misi gratis untuk pemula Indonesia: dari nol sampai transaksi pertama di Avalanche Fuji testnet, dengan bukti penyelesaian on-chain dan profil builder publik untuk aplikasi grant &amp; bounty.</p>
+<p><strong>Tanpa dana asli.</strong> Semua misi memakai token testnet Fuji. Jangan pernah mengirim dana asli atau seed phrase ke siapa pun.</p>
+<div class="card"><strong>Progres:</strong> <span id="progress">0/8 misi</span><br>
+<label>Nama profil publik <input id="name" placeholder="mis. dogevoyager"></label>
+<button id="export">Salin tautan bukti profil</button> <small id="msg"></small></div>
+<div id="missions"></div>
+<div class="card"><h2>Tentang</h2><p>FujiFirst adalah proyek tahap awal (belum ada pengguna/traction yang diklaim). Rencana: papan misi v1, badge proof-of-completion non-transferable di Fuji, profil publik + leaderboard, dan 2 workshop online untuk builder Indonesia. Kode &amp; progres publik di GitHub Jo1192.</p></div>
+<script>
+const MISSIONS=[
+["Buat wallet","Buat wallet baru khusus testnet. Simpan seed phrase offline; jangan bagikan ke siapa pun.",null],
+["Tambah jaringan Fuji","Tambahkan Avalanche Fuji C-Chain (Chain ID 43113) ke wallet dari dokumentasi resmi Avalanche.",null],
+["Ambil AVAX testnet","Minta AVAX Fuji dari faucet resmi Avalanche. Token ini tidak bernilai uang.",null],
+["Transfer pertama","Kirim sedikit AVAX testnet ke alamat lain milikmu, lalu tempel hash transaksinya di bawah.","tx"],
+["Cek di explorer","Buka transaksimu di Snowtrace Fuji dan pastikan statusnya sukses.","tx"],
+["Deploy kontrak sederhana","Deploy kontrak penyimpanan sederhana (mis. SimpleStorage) di Fuji dari IDE testnet.", "tx"],
+["Interaksi dApp testnet","Lakukan satu interaksi (swap/approve testnet) di dApp Fuji, tempel hash-nya.","tx"],
+["Profil builder","Isi nama profil di atas dan salin tautan bukti untuk aplikasi grant/bounty.",null]];
+const state=JSON.parse(localStorage.getItem('fujifirst')||'{}');
+function validTx(h){return /^0x[0-9a-fA-F]{64}$/.test((h||'').trim())}
+function render(){const w=document.getElementById('missions');w.innerHTML='';
+MISSIONS.forEach((m,i)=>{const d=document.createElement('section');d.className='card'+(state[i]?' done':'');
+d.innerHTML=`<h3>${i+1}. ${m[0]} ${state[i]?'✓':''}</h3><p>${m[1]}</p>`;
+if(m[2]==='tx'){const inp=document.createElement('input');inp.placeholder='0x… hash transaksi Fuji';inp.size=34;inp.value=state[i+'tx']||'';
+const b=document.createElement('button');b.textContent='Verifikasi format & simpan';
+const link=document.createElement('a');link.target='_blank';link.rel='noopener';
+b.onclick=()=>{if(!validTx(inp.value)){alert('Hash belum valid: harus 0x + 64 karakter hex.');return}
+state[i]=true;state[i+'tx']=inp.value.trim();save();link.href='https://testnet.snowtrace.io/tx/'+inp.value.trim();link.textContent='Lihat di Snowtrace Fuji ↗';};
+d.append(inp,' ',b,' ',link);if(state[i+'tx']){link.href='https://testnet.snowtrace.io/tx/'+state[i+'tx'];link.textContent='Lihat di Snowtrace Fuji ↗'}}
+else{const b=document.createElement('button');b.textContent=state[i]?'Selesai ✓ (klik untuk batal)':'Tandai selesai';
+b.onclick=()=>{state[i]=!state[i];save()};d.append(b)}w.append(d)});
+document.getElementById('progress').textContent=MISSIONS.filter((_,i)=>state[i]).length+'/8 misi';}
+function save(){localStorage.setItem('fujifirst',JSON.stringify(state));render()}
+document.getElementById('export').onclick=async()=>{const n=document.getElementById('name').value.trim()||'builder';
+const done=MISSIONS.filter((_,i)=>state[i]).length;
+const url=location.href.split('#')[0]+'#profile='+encodeURIComponent(n)+'&done='+done+'/8';
+try{await navigator.clipboard.writeText(url);document.getElementById('msg').textContent='Tautan bukti tersalin.'}
+catch(e){document.getElementById('msg').textContent=url}};
+render();
+</script></main></body></html>
